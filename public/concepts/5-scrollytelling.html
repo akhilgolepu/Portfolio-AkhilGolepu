@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 5: Scrollytelling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper: #f7f6f2; --ink: #1a1a1a; --dim: #6d6c67; --rule: #dedcd5; --accent: #6a3df5;
+    --serif: 'Newsreader', Georgia, serif; --sans: 'Inter Tight', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  a { color: inherit; }
+
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 4vw, 56px); font-size: 14px; border-bottom: 1px solid var(--rule); }
+  .nav b { font-weight: 600; }
+  .nav nav { display: flex; gap: 26px; }
+  .nav a { text-decoration: none; }
+
+  .hero { padding: clamp(64px, 11vw, 150px) clamp(18px, 4vw, 56px) clamp(48px, 8vw, 100px); max-width: 1280px; }
+  .hero .byline { font-size: 14px; color: var(--dim); margin-bottom: 28px; }
+  .hero .byline b { color: var(--ink); }
+  .hero h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 7.2vw, 112px); line-height: .98; letter-spacing: -.025em; max-width: 15ch; }
+  .hero h1 em { color: var(--accent); }
+  .hero p { margin: 32px 0 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; color: var(--dim); max-width: 46ch; }
+  .scroll-cue { margin-top: 40px; display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
+  .scroll-cue i { width: 22px; height: 34px; border: 1.5px solid var(--ink); border-radius: 12px; position: relative; }
+  .scroll-cue i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--accent); animation: cue 1.6s infinite; }
+  @keyframes cue { 60% { transform: translateY(10px); opacity: 0; } }
+
+  /* Scrolly: sticky chart on the right, steps on the left */
+  .scrolly { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(24px, 4vw, 64px); padding: 0 clamp(18px, 4vw, 56px); border-top: 1px solid var(--rule); }
+  .steps { padding: 30vh 0 40vh; }
+  .step { min-height: 70vh; display: flex; align-items: center; }
+  .step div { max-width: 34ch; font-family: var(--serif); font-size: clamp(22px, 2vw, 30px); line-height: 1.3; opacity: .25; transition: opacity .4s; }
+  .step.active div { opacity: 1; }
+  .step em { color: var(--accent); font-style: normal; font-weight: 600; }
+  .chart-wrap { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+  .chart { width: 100%; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 24px; }
+  .chart .head { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-bottom: 12px; }
+  .chart .head b { color: var(--ink); font-weight: 600; }
+  .chart canvas { width: 100%; height: min(56vh, 460px); display: block; }
+  .chart .legend { display: flex; gap: 20px; font-size: 13px; color: var(--dim); margin-top: 12px; }
+  .chart .legend span { display: inline-flex; gap: 8px; align-items: center; }
+  .chart .legend i { width: 14px; height: 10px; display: inline-block; }
+  #coverage { font-variant-numeric: tabular-nums; }
+
+  /* Projects as a ranked list */
+  .work { padding: clamp(80px, 11vw, 150px) clamp(18px, 4vw, 56px); border-top: 1px solid var(--rule); }
+  .work h2 { margin: 0 0 40px; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 72px); letter-spacing: -.02em; }
+  .row { display: grid; grid-template-columns: 1.4fr 2fr 1fr; gap: 32px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--rule); text-decoration: none; }
+  .row:last-child { border-bottom: 1px solid var(--rule); }
+  .row h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -.01em; transition: color .2s; }
+  .row p { margin: 0; color: var(--dim); line-height: 1.5; }
+  .row .num { font-family: var(--serif); font-size: clamp(34px, 3.4vw, 52px); text-align: right; font-variant-numeric: tabular-nums; }
+  .row .num small { display: block; font-family: var(--sans); font-size: 12px; color: var(--dim); }
+  .row:hover h3, .row:hover .num { color: var(--accent); }
+
+  .contact { padding: clamp(80px, 11vw, 150px) clamp(18px, 4vw, 56px); background: var(--accent); color: #fff; }
+  .contact h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6vw, 96px); line-height: 1; letter-spacing: -.02em; max-width: 16ch; }
+  .contact a { display: inline-block; margin-top: 32px; font-size: clamp(20px, 2.2vw, 30px); font-weight: 600; text-underline-offset: .15em; }
+
+  .note { position: fixed; left: 16px; bottom: 16px; z-index: 20; font: 600 12px var(--sans); background: var(--accent); color: #fff; padding: 8px 12px; }
+  @media (max-width: 860px) {
+    .scrolly { grid-template-columns: 1fr; }
+    .chart-wrap { order: -1; height: 62vh; top: 0; z-index: 2; background: var(--paper); }
+    .chart canvas { height: 38vh; }
+    .steps { padding: 10vh 0 30vh; }
+    .step { min-height: 60vh; }
+    .row { grid-template-columns: 1fr; gap: 8px; }
+    .row .num { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <b>Akhil Golepu</b>
+  <nav><a href="#work">Work</a><a href="#">About</a><a href="#contact">Contact</a><a href="#">Résumé</a></nav>
+</header>
+
+<section class="hero">
+  <div class="byline">By <b>Akhil Golepu</b>, machine-learning engineer, Hyderabad. Open to internships and full-time roles.</div>
+  <h1>Most models never tell you when they’re <em>guessing</em>. Mine do.</h1>
+  <p>A short story about uncertainty, told with one chart, and the projects it led to.</p>
+  <div class="scroll-cue"><i></i>Scroll to read</div>
+</section>
+
+<section class="scrolly">
+  <div class="steps" id="steps">
+    <div class="step" data-step="0"><div>Picture 120 groundwater readings from one well, taken over ten years.</div></div>
+    <div class="step" data-step="1"><div>A model draws its <em>best guess</em> through them. Most models stop here.</div></div>
+    <div class="step" data-step="2"><div>Mine also draws a range and says: <em>I’m 80% sure</em> the truth lands inside this band.</div></div>
+    <div class="step" data-step="3"><div>Then it checks itself on data it never saw. <em><span id="inside">0</span>%</em> landed inside. The promise held.</div></div>
+    <div class="step" data-step="4"><div>A confident wrong answer is worse than no answer. That idea runs through <em>everything I build</em>.</div></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart">
+      <div class="head"><b>Water level below ground, metres</b><span id="coverage">80% interval</span></div>
+      <canvas id="chart" aria-label="Chart of groundwater readings with a model forecast and uncertainty band"></canvas>
+      <div class="legend">
+        <span><i style="background:#1a1a1a;border-radius:50%;width:10px"></i>Reading</span>
+        <span><i style="background:#6a3df5;height:3px"></i>Model</span>
+        <span><i style="background:rgba(106,61,245,.15)"></i>80% band</span>
+        <span style="margin-left:auto">Illustrative data</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <h2>What I’ve built with it</h2>
+  <a class="row" href="https://github.com/akhilgolepu/terrain-relative-navigation-belief">
+    <h3>Terrain-relative navigation</h3><p>Finds a drone’s position without GPS by matching camera frames to a satellite map, and refuses to publish a fix it can’t back up.</p>
+    <div class="num">17.3 m<small>error, vs 91.5 m odometry</small></div>
+  </a>
+  <a class="row" href="https://github.com/akhilgolepu/aquasense-groundwater-forecasting">
+    <h3>AquaSense groundwater</h3><p>Forecasts for 5,000 wells across India, 3 to 12 months ahead, with intervals that hold for every depth and region.</p>
+    <div class="num">0.590<small>skill, 6 months ahead</small></div>
+  </a>
+  <a class="row" href="https://customer-churn-prediction-alpha-one.vercel.app">
+    <h3>Customer churn service</h3><p>Calibrated churn scores, a threshold from real costs, and model versions that promote and roll back on their own.</p>
+    <div class="num">0.846<small>test ROC-AUC</small></div>
+  </a>
+  <a class="row" href="https://github.com/akhilgolepu/ANPR">
+    <h3>Number plate recognition</h3><p>Reads Indian plates with YOLOv8 and transformer OCR, then fixes look-alike characters by position.</p>
+    <div class="num">99.48%<small>detection mAP@50</small></div>
+  </a>
+</section>
+
+<section class="contact" id="contact">
+  <h2>Hiring someone who checks their own work?</h2>
+  <a href="mailto:akhilgolepu9@gmail.com">akhilgolepu9@gmail.com</a>
+</section>
+
+<div class="note">Concept 5 of 6: Scrollytelling</div>
+
+<script>
+// Synthetic seasonal groundwater series, illustrative only.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const N = 120;
+const truth = (t) => 8 + t * 0.03 + 2.2 * Math.sin((t / 12) * Math.PI * 2 + 1.2);
+const pts = Array.from({ length: N }, (_, i) => ({ t: i, y: truth(i) + gauss() * 1.1, delay: rnd() }));
+const HALF = 1.28 * 1.1; // half-width of an 80% interval
+pts.forEach((p) => { p.inside = Math.abs(p.y - truth(p.t)) <= HALF; });
+const insidePct = Math.round((pts.filter((p) => p.inside).length / N) * 100);
+
+const canvas = document.getElementById('chart'), g = canvas.getContext('2d');
+let W, H, dpr;
+function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; }
+resize(); addEventListener('resize', resize);
+
+// Animated state eases toward the active step's targets.
+const state = { dots: 0, line: 0, band: 0, check: 0 };
+let goal = { dots: 0, line: 0, band: 0, check: 0 };
+const GOALS = [
+  { dots: 1, line: 0, band: 0, check: 0 },
+  { dots: 1, line: 1, band: 0, check: 0 },
+  { dots: 1, line: 1, band: 1, check: 0 },
+  { dots: 1, line: 1, band: 1, check: 1 },
+  { dots: 1, line: 1, band: 1, check: 1 },
+];
+
+const x = (t) => 40 + (t / (N - 1)) * (W - 56);
+const y = (v) => 16 + ((v - 3) / 12) * (H - 44); // deeper water plots lower
+function draw() {
+  for (const k in state) state[k] += (goal[k] - state[k]) * 0.07;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  // grid
+  g.strokeStyle = '#ecebe6'; g.lineWidth = 1; g.fillStyle = '#9a9891'; g.font = '11px Inter Tight';
+  for (let v = 4; v <= 14; v += 2) { g.beginPath(); g.moveTo(40, y(v)); g.lineTo(W - 16, y(v)); g.stroke(); g.fillText(v + ' m', 4, y(v) + 4); }
+  // band
+  if (state.band > 0.01) {
+    const upto = state.band * (N - 1);
+    g.fillStyle = `rgba(106,61,245,${0.15 * Math.min(1, state.band * 1.4)})`;
+    g.beginPath();
+    for (let t = 0; t <= upto; t += 0.5) g.lineTo(x(t), y(truth(t) - HALF));
+    for (let t = upto; t >= 0; t -= 0.5) g.lineTo(x(t), y(truth(t) + HALF));
+    g.closePath(); g.fill();
+  }
+  // dots
+  for (const p of pts) {
+    const a = Math.max(0, Math.min(1, state.dots * 2 - p.delay));
+    if (!a) continue;
+    const out = !p.inside && state.check > 0.5;
+    g.globalAlpha = a * (state.check > 0.5 && p.inside ? 0.85 : 1);
+    g.fillStyle = out ? '#6a3df5' : '#1a1a1a';
+    g.beginPath(); g.arc(x(p.t), y(p.y), out ? 4.6 : 3, 0, Math.PI * 2); g.fill();
+    if (out) { g.strokeStyle = '#6a3df5'; g.lineWidth = 1.5; g.beginPath(); g.arc(x(p.t), y(p.y), 9, 0, Math.PI * 2); g.stroke(); }
+  }
+  g.globalAlpha = 1;
+  // model line
+  if (state.line > 0.01) {
+    g.strokeStyle = '#6a3df5'; g.lineWidth = 3; g.beginPath();
+    for (let t = 0; t <= state.line * (N - 1); t += 0.5) g.lineTo(x(t), y(truth(t)));
+    g.stroke();
+  }
+  const shown = Math.round(insidePct * state.check);
+  document.getElementById('inside').textContent = shown;
+  document.getElementById('coverage').textContent = state.check > 0.05 ? `${shown}% of readings inside the 80% band` : '80% interval';
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+const steps = [...document.querySelectorAll('.step')];
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    steps.forEach((s) => s.classList.toggle('active', s === e.target));
+    goal = GOALS[+e.target.dataset.step];
+  });
+}, { rootMargin: '-45% 0px -45% 0px' });
+steps.forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

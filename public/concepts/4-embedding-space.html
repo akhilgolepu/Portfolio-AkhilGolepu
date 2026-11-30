@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 4: Embedding Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper: #fafaf8; --ink: #111; --dim: #77756f; --rule: #e4e3de; --accent: #ff3b30;
+    --sans: 'Geist', system-ui, sans-serif; --mono: 'Geist Mono', monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  a { color: inherit; }
+
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 3vw, 40px); font-size: 14px; }
+  .nav b { font-weight: 600; }
+  .nav nav { display: flex; gap: 26px; }
+  .nav a { text-decoration: none; }
+  .nav a:hover { color: var(--accent); }
+
+  .story { position: relative; height: 560vh; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .caption { position: absolute; left: clamp(18px, 3vw, 40px); right: clamp(18px, 3vw, 40px); bottom: clamp(24px, 6vh, 56px);
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; pointer-events: none; }
+  .caption .text { max-width: 46ch; }
+  .caption .kicker { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+  .caption h2 { margin: 0 0 8px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 600; letter-spacing: -.02em; }
+  .caption p { margin: 0; color: var(--dim); font-size: 16px; line-height: 1.5; }
+  .caption a { pointer-events: auto; }
+  .caption .fade { transition: opacity .35s, transform .35s; }
+  .caption .fade.out { opacity: 0; transform: translateY(10px); }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); transition: background .3s, transform .3s; }
+  .dots i.on { background: var(--accent); transform: scale(1.3); }
+
+  .hint { position: absolute; top: 50%; right: clamp(18px, 3vw, 40px); font-family: var(--mono); font-size: 12px; color: var(--dim); writing-mode: vertical-rl; }
+
+  .after { padding: clamp(80px, 12vw, 160px) clamp(18px, 3vw, 40px); border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; }
+  .after h2 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: clamp(48px, 7vw, 112px); line-height: .9; letter-spacing: -.03em; font-weight: 400; }
+  .after h2 span { color: var(--accent); }
+  .after p { margin: 0 0 18px; color: var(--dim); font-size: 18px; line-height: 1.5; max-width: 40ch; }
+  .after a.mail { font-size: clamp(20px, 2.2vw, 30px); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: .15em; }
+
+  .note { position: fixed; left: 16px; bottom: 16px; z-index: 20; font: 500 12px var(--mono); background: var(--ink); color: var(--paper); padding: 8px 12px; }
+  @media (max-width: 760px) { .after { grid-template-columns: 1fr; } .hint { display: none; } .caption { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <b>Akhil Golepu</b>
+  <nav><a href="#">Work</a><a href="#">About</a><a href="#contact">Contact</a><a href="#">Résumé</a></nav>
+</header>
+
+<section class="story" id="story">
+  <div class="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="hint">Scroll to re-embed. Move to disturb.</div>
+    <div class="caption">
+      <div class="text fade" id="text"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="after" id="contact">
+  <h2>Every point<br />lands where it<br />belongs<span>.</span></h2>
+  <div>
+    <p>Open to internships and full-time roles in machine learning, computer vision and MLOps.</p>
+    <a class="mail" href="mailto:akhilgolepu9@gmail.com">akhilgolepu9@gmail.com</a>
+  </div>
+</section>
+
+<div class="note">Concept 4 of 6: Embedding Space</div>
+
+<script>
+// Each scene is a shape the particles form, plus the caption that goes with it.
+const SCENES = [
+  { lines: ['AKHIL', 'GOLEPU'], kicker: 'ML engineer, Hyderabad', title: 'I build systems that say how sure they are.', body: 'Final-year B.Tech in AI & ML. Open to internships and full-time roles.' },
+  { lines: ['17.3m'], kicker: 'Terrain-relative navigation', title: 'A drone that knows where it is without GPS.', body: 'Matches camera frames against a satellite map. 17.3 m error, against 91.5 m from odometry alone.' },
+  { lines: ['0.590'], kicker: 'AquaSense groundwater', title: 'Forecasts for 5,000 wells, with honest error bars.', body: 'Skill 0.590 six months ahead, tested on years no model saw in training.' },
+  { lines: ['0.846'], kicker: 'Customer churn service', title: 'Calibrated scores, and models that roll themselves back.', body: 'Test ROC-AUC 0.846 with calibration error 0.018.' },
+  { lines: ['99.5%'], kicker: 'Number plate recognition', title: 'Reads Indian plates, fixes look-alike characters.', body: 'YOLOv8 plate detection at 99.48% mAP@50.' },
+];
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N = 4200;
+let W, H, dpr, targets = [], scene = -1;
+const P = Array.from({ length: N }, (_, i) => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: 0, vy: 0, tx: 0, ty: 0,
+  hot: i % 17 === 0, delay: Math.random() }));
+
+// Sample points from text drawn offscreen.
+function sample(lines) {
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const g = off.getContext('2d');
+  const maxW = W * (W < 760 ? .9 : .82), maxH = H * .56;
+  let size = 400;
+  g.font = `400 ${size}px "Archivo Black"`;
+  const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+  size = Math.min(size * maxW / widest, maxH / (lines.length * .92));
+  g.font = `400 ${size}px "Archivo Black"`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+  const top = H * .44 - ((lines.length - 1) * size * .92) / 2;
+  lines.forEach((l, i) => g.fillText(l, W / 2, top + i * size * .92));
+  const data = g.getImageData(0, 0, W, H).data;
+  // Pick a grid spacing so the filled area holds about N points, evenly.
+  let filled = 0;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (data[(y * W + x) * 4 + 3] > 128) filled++;
+  const step = Math.max(2.5, Math.sqrt((filled * 4) / N));
+  const pts = [];
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    const xi = x | 0, yi = y | 0;
+    if (data[(yi * W + xi) * 4 + 3] > 128) pts.push([xi, yi]);
+  }
+  for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return pts;
+}
+
+function setScene(i, force) {
+  if (i === scene && !force) return;
+  scene = i;
+  const pts = targets[i];
+  P.forEach((p, k) => {
+    const t = pts[k % pts.length];
+    p.tx = t[0] + (k >= pts.length ? (Math.random() - .5) * 2 : 0);
+    p.ty = t[1];
+    p.wait = performance.now() + p.delay * 380;
+    if (!force) { p.vx += (Math.random() - .5) * 18; p.vy += (Math.random() - .5) * 18; }
+  });
+  const s = SCENES[i], text = document.getElementById('text');
+  text.classList.add('out');
+  setTimeout(() => {
+    text.innerHTML = `<div class="kicker">${s.kicker}</div><h2>${s.title}</h2><p>${s.body}</p>`;
+    text.classList.remove('out');
+  }, 220);
+  document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+}
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  targets = SCENES.map((s) => sample(s.lines));
+  setScene(Math.max(0, scene), true);
+}
+
+let mouse = { x: -1e4, y: -1e4 };
+addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+
+function frame(now) {
+  const story = document.getElementById('story');
+  const prog = Math.min(.999, Math.max(0, -story.getBoundingClientRect().top / (story.offsetHeight - innerHeight)));
+  setScene(Math.floor(prog * SCENES.length));
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#111';
+  const R = 110;
+  const hot = [];
+  for (const p of P) {
+    if (now > p.wait) {
+      p.vx += (p.tx - p.x) * .022; p.vy += (p.ty - p.y) * .022;
+    }
+    const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+    if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 6; p.vx += dx / d * f; p.vy += dy / d * f; }
+    p.vx *= .84; p.vy *= .84;
+    p.x += p.vx; p.y += p.vy;
+    if (p.hot) { hot.push(p); continue; }
+    ctx.fillRect(p.x, p.y, 2.2, 2.2);
+  }
+  ctx.fillStyle = '#ff3b30';
+  for (const p of hot) ctx.fillRect(p.x - .5, p.y - .5, 3.2, 3.2);
+  requestAnimationFrame(frame);
+}
+
+document.getElementById('dots').innerHTML = SCENES.map(() => '<i></i>').join('');
+document.fonts.load('400 100px "Archivo Black"').then(() => {
+  resize();
+  addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>

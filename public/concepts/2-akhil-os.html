@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 2: AkhilOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f4f4f1;
+    --ink: #111111;
+    --dim: #6b6b6b;
+    --rule: #d6d6d0;
+    --accent: #3b3bff;
+    --sans: 'Instrument Sans', sans-serif;
+    --serif: 'Instrument Serif', serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--sans); color: var(--ink); background: var(--paper); overflow: hidden; }
+  button { font: inherit; color: inherit; }
+
+  /* Menu bar */
+  .menubar { position: fixed; top: 0; left: 0; right: 0; height: 36px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--ink); color: var(--paper); font-size: 13px; z-index: 1000; }
+  .menubar .left, .menubar .right { display: flex; gap: 22px; align-items: center; }
+  .menubar b { font-weight: 700; }
+  .menubar .logo { display: inline-flex; gap: 8px; align-items: center; }
+  .menubar .logo i { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; transform: rotate(45deg); }
+  .menubar button { background: none; border: 0; padding: 0; cursor: pointer; }
+  .menubar button:hover { text-decoration: underline; }
+  .status { display: inline-flex; gap: 8px; align-items: center; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(59,59,255,.35); }
+  #clock { font-family: var(--mono); }
+
+  /* Desktop wallpaper */
+  .desktop { position: fixed; inset: 36px 0 0 0;
+    background-image: radial-gradient(var(--rule) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+  .wallpaper { position: absolute; left: 4vw; bottom: 9vh; pointer-events: none; user-select: none; }
+  .wallpaper h1 { margin: 0; font-family: var(--sans); font-weight: 700; font-size: clamp(72px, 13vw, 230px); line-height: .86; letter-spacing: -.045em; }
+  .wallpaper h1 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -.02em; }
+  .wallpaper p { margin: 18px 0 0; font-size: clamp(16px, 1.4vw, 20px); max-width: 36ch; color: var(--dim); }
+
+  /* Desktop icons */
+  .icons { position: absolute; right: 22px; top: 22px; display: grid; gap: 14px; }
+  .icon { width: 92px; display: grid; justify-items: center; gap: 6px; padding: 8px 4px; border: 1.5px solid transparent; border-radius: 6px;
+    background: none; cursor: pointer; font-size: 12px; text-align: center; }
+  .icon:hover, .icon:focus-visible { border-color: var(--ink); background: #fff; outline: none; }
+  .icon svg { width: 44px; height: 44px; }
+
+  /* Windows */
+  .win { position: absolute; background: #fff; border: 2px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 var(--ink);
+    display: flex; flex-direction: column; min-width: 260px; overflow: hidden; }
+  .win.hidden { display: none; }
+  .win.opening { animation: pop .28s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .titlebar { height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-bottom: 2px solid var(--ink);
+    background: var(--paper); cursor: grab; user-select: none; font-size: 13px; font-weight: 600; flex: none; }
+  .win.active .titlebar { background: var(--accent); color: #fff; }
+  .titlebar:active { cursor: grabbing; }
+  .titlebar .dots { display: flex; gap: 6px; }
+  .titlebar .dots button { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid currentColor; background: none; padding: 0; cursor: pointer; }
+  .titlebar .dots button:hover { background: currentColor; }
+  .titlebar .name { flex: 1; text-align: center; margin-right: 38px; }
+  .body { padding: 18px 20px; overflow: auto; font-size: 15px; line-height: 1.55; }
+  .body h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.02em; line-height: 1.1; }
+  .body h2 em { font-family: var(--serif); font-weight: 400; }
+  .body p { margin: 0 0 12px; }
+  .body .muted { color: var(--dim); }
+
+  /* Terminal */
+  .term .body { background: var(--ink); color: #e9e9e9; font-family: var(--mono); font-size: 13px; line-height: 1.6; flex: 1; cursor: text; }
+  .term .line { white-space: pre-wrap; word-break: break-word; }
+  .term .accent { color: #8f8fff; }
+  .term .prompt { display: flex; gap: 8px; }
+  .term input { flex: 1; background: none; border: 0; outline: none; color: #fff; font: inherit; caret-color: var(--accent); }
+
+  /* Training run */
+  .train .body { padding: 14px 16px; }
+  .train canvas { width: 100%; height: 150px; display: block; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); }
+  .train .meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-top: 10px; }
+  .bar { height: 10px; border: 1.5px solid var(--ink); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+
+  /* Project folder */
+  .files { list-style: none; margin: 0; padding: 0; }
+  .files li button { width: 100%; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; text-align: left;
+    background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 10px 6px; cursor: pointer; font-size: 14px; }
+  .files li button:hover, .files li button:focus-visible { background: var(--paper); outline: none; }
+  .files li button span:last-child { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .files svg { width: 22px; height: 22px; }
+
+  /* Project window */
+  .stat { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 14px; }
+  .stat b { font-size: 56px; letter-spacing: -.04em; line-height: 1; }
+  .stat span { color: var(--dim); font-size: 13px; max-width: 18ch; }
+  .bars { display: grid; gap: 8px; margin: 14px 0; font-size: 13px; }
+  .bars div { display: grid; grid-template-columns: 110px 1fr 54px; gap: 10px; align-items: center; }
+  .bars i { height: 12px; background: var(--ink); border-radius: 0 3px 3px 0; }
+  .bars .key i { background: var(--accent); }
+  .tags { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .btn { display: inline-block; margin-top: 12px; padding: 9px 14px; border: 2px solid var(--ink); border-radius: 6px; background: #fff;
+    text-decoration: none; color: var(--ink); font-weight: 600; font-size: 13px; box-shadow: 3px 3px 0 var(--ink); }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn.primary { background: var(--accent); color: #fff; }
+
+  .confetti { position: fixed; width: 10px; height: 10px; background: var(--accent); z-index: 2000; pointer-events: none; }
+
+  .note { position: fixed; left: 16px; bottom: 16px; z-index: 1500; font: 600 12px var(--mono); background: var(--accent); color: #fff; padding: 8px 12px; border: 2px solid var(--ink); }
+
+  /* Phones: no dragging, windows stack and the page scrolls. */
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .desktop { position: static; padding: 56px 14px 80px; display: grid; gap: 18px; }
+    .wallpaper { position: static; }
+    .icons { position: static; grid-template-columns: repeat(4, 1fr); }
+    .icon { width: auto; }
+    .win { position: static !important; width: auto !important; height: auto !important; }
+    .titlebar { cursor: default; }
+  }
+</style>
+</head>
+<body>
+<div class="menubar">
+  <div class="left">
+    <span class="logo"><i></i><b>AkhilOS</b></span>
+    <button data-open="about">About</button>
+    <button data-open="projects">Projects</button>
+    <button data-open="terminal">Terminal</button>
+    <button data-open="contact">Contact</button>
+  </div>
+  <div class="right">
+    <span class="status"><i></i>Open to internships and full-time roles</span>
+    <span id="clock"></span>
+  </div>
+</div>
+
+<main class="desktop" id="desktop">
+  <div class="wallpaper">
+    <h1>Akhil<br /><em>Golepu</em></h1>
+    <p>Machine-learning engineer. I build systems that say how sure they are.</p>
+  </div>
+
+  <div class="icons">
+    <button class="icon" data-open="projects">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12h15l4 5h21v23H4z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 19h40" stroke="#111" stroke-width="2.5"/></svg>
+      projects/
+    </button>
+    <button class="icon" data-open="terminal">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="4" fill="#111"/><path d="M12 19l6 5-6 5M22 30h12" stroke="#3b3bff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      terminal
+    </button>
+    <button class="icon" data-open="training">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="40" height="36" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M9 14c6 18 12 20 30 22" stroke="#3b3bff" stroke-width="3" fill="none"/></svg>
+      training.run
+    </button>
+    <a class="icon" href="/resume/AkhilG_resume.pdf" download style="color:inherit;text-decoration:none">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l10 10v30H10z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 4v10h10" fill="none" stroke="#111" stroke-width="2.5"/><rect x="14" y="26" width="22" height="9" rx="2" fill="#3b3bff"/></svg>
+      résumé.pdf
+    </a>
+    <button class="icon" data-open="contact">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M5 12l19 14 19-14" fill="none" stroke="#111" stroke-width="2.5"/></svg>
+      contact.mail
+    </button>
+  </div>
+
+  <!-- about -->
+  <section class="win" id="win-about" style="left: 38vw; top: 5vh; width: 400px;">
+    <div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">about.txt</span></div>
+    <div class="body">
+      <h2>Hi, I’m Akhil. I make models <em>admit</em> what they don’t know.</h2>
+      <p>Final-year B.Tech in CSE (AI &amp; ML) at Vardhaman College of Engineering, Hyderabad. I work on computer vision, forecasting and the MLOps that keeps them honest after they ship.</p>
+      <p class="muted">Double-click the icons on the right, drag windows around, or type <b>help</b> in the terminal.</p>
+    </div>
+  </section>
+
+  <!-- terminal -->
+  <section class="win term" id="win-terminal" style="left: 61vw; top: 21vh; width: 420px; height: 290px;">
+    <div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">akhil@os: ~</span></div>
+    <div class="body" id="term-body">
+      <div id="term-out"></div>
+      <label class="prompt"><span class="accent">~ $</span><input id="term-in" autocomplete="off" spellcheck="false" aria-label="Terminal command" /></label>
+    </div>
+  </section>
+
+  <!-- training -->
+  <section class="win train" id="win-training" style="left: 63vw; top: 62vh; width: 330px;">
+    <div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">training.run</span></div>
+    <div class="body">
+      <canvas id="loss" width="640" height="300" aria-label="Animated training loss curve"></canvas>
+      <div class="meta"><span id="epoch">epoch 0/60</span><span id="lossval">val loss —</span></div>
+      <div class="bar"><i id="progress"></i></div>
+    </div>
+  </section>
+
+  <!-- projects folder -->
+  <section class="win hidden" id="win-projects" style="left: 18vw; top: 14vh; width: 460px;">
+    <div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">projects/</span></div>
+    <div class="body" style="padding: 8px 14px">
+      <ul class="files" id="files"></ul>
+    </div>
+  </section>
+
+  <!-- contact -->
+  <section class="win hidden" id="win-contact" style="left: 52vw; top: 40vh; width: 380px;">
+    <div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">contact.mail</span></div>
+    <div class="body">
+      <h2>Let’s <em>talk</em>.</h2>
+      <p>Hiring for machine learning, computer vision or MLOps? I reply fastest by email.</p>
+      <a class="btn primary" href="mailto:akhilgolepu9@gmail.com">akhilgolepu9@gmail.com</a>
+      <p style="margin-top:14px"><a class="btn" href="https://github.com/akhilgolepu">GitHub</a> <a class="btn" href="https://www.linkedin.com/in/akhil-golepu-6648272b9/">LinkedIn</a></p>
+    </div>
+  </section>
+</main>
+
+<div class="note">Concept 2 of 3: AkhilOS</div>
+
+<script>
+const PROJECTS = [
+  { id: 'trn', file: 'terrain_navigation', title: 'Terrain-relative navigation', stat: '17.3 m', statLabel: 'position error, vs 91.5 m from odometry alone',
+    text: 'Finds a drone’s position without GPS by matching camera frames against a satellite map, and refuses to publish a fix it can’t back up. Built in simulation on public data.',
+    bars: [['Fused estimate', 17.3, true], ['Raw map fixes', 36], ['Odometry alone', 91.5]], unit: 'm', max: 100,
+    tags: 'GTSAM · ROS 2 · OpenCV', href: 'https://github.com/akhilgolepu/terrain-relative-navigation-belief' },
+  { id: 'aqua', file: 'aquasense', title: 'AquaSense groundwater', stat: '0.590', statLabel: 'forecast skill 6 months ahead, on years no model saw',
+    text: 'Forecasts water levels at 5,000 wells across India, 3 to 12 months ahead, with uncertainty ranges that hold for shallow and deep wells.',
+    bars: [['3 months', .534], ['6 months', .59, true], ['12 months', .235]], unit: '', max: 1,
+    tags: 'XGBoost · LSTM · conformal prediction', href: 'https://github.com/akhilgolepu/aquasense-groundwater-forecasting' },
+  { id: 'churn', file: 'churn_service', title: 'Customer churn service', stat: '0.846', statLabel: 'test ROC-AUC, calibration error 0.018',
+    text: 'A churn API with calibrated probabilities, a cost-based threshold and a model lifecycle that promotes and rolls back versions on its own.',
+    bars: [['Served model', .846, true], ['Logistic reg.', .848]], unit: '', max: 1,
+    tags: 'CatBoost · FastAPI · Grafana', href: 'https://github.com/akhilgolepu/Customer-Churn-Prediction' },
+  { id: 'anpr', file: 'number_plates', title: 'Number plate recognition', stat: '99.48%', statLabel: 'plate detection mAP@50',
+    text: 'Reads Indian licence plates and checks them against a registry, with a review screen for human corrections.',
+    bars: [], tags: 'YOLOv8 · TrOCR · FastAPI', href: 'https://github.com/akhilgolepu/ANPR' },
+];
+
+const desktop = document.getElementById('desktop');
+const mobile = matchMedia('(max-width: 760px)').matches;
+let z = 10;
+
+function focusWin(win) {
+  document.querySelectorAll('.win').forEach((w) => w.classList.remove('active'));
+  win.classList.add('active');
+  win.style.zIndex = ++z;
+}
+function openWin(id) {
+  const win = document.getElementById('win-' + id);
+  if (!win) return;
+  win.classList.remove('hidden');
+  win.classList.remove('opening'); void win.offsetWidth; win.classList.add('opening');
+  focusWin(win);
+  if (id === 'terminal') document.getElementById('term-in').focus({ preventScroll: true });
+}
+
+function makeDraggable(win) {
+  const bar = win.querySelector('.titlebar');
+  win.addEventListener('pointerdown', () => focusWin(win));
+  if (mobile) return;
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const start = { x: e.clientX, y: e.clientY, l: win.offsetLeft, t: win.offsetTop };
+    bar.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const maxL = innerWidth - 80, maxT = innerHeight - 80;
+      win.style.left = Math.min(maxL, Math.max(-win.offsetWidth + 80, start.l + ev.clientX - start.x)) + 'px';
+      win.style.top = Math.min(maxT, Math.max(0, start.t + ev.clientY - start.y)) + 'px';
+    };
+    const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+  });
+}
+document.querySelectorAll('.win').forEach(makeDraggable);
+document.addEventListener('click', (e) => {
+  const close = e.target.closest('[data-close]');
+  if (close) { close.closest('.win').classList.add('hidden'); return; }
+  const opener = e.target.closest('[data-open]');
+  if (opener) openWin(opener.dataset.open);
+});
+
+// Project files and windows
+const files = document.getElementById('files');
+const fileIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5z" fill="#fff" stroke="#111" stroke-width="1.8"/><path d="M14 2v5h5" fill="none" stroke="#111" stroke-width="1.8"/></svg>';
+PROJECTS.forEach((p, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button data-open="p-${p.id}">${fileIcon}<span>${p.file}.md</span><span>${p.stat}</span></button>`;
+  files.appendChild(li);
+  const win = document.createElement('section');
+  win.className = 'win hidden';
+  win.id = 'win-p-' + p.id;
+  Object.assign(win.style, { left: `calc(22vw + ${i * 28}px)`, top: `calc(12vh + ${i * 28}px)`, width: '440px' });
+  const max = p.max || 1;
+  const bars = p.bars.map(([n, v, key]) => `<div class="${key ? 'key' : ''}"><span>${n}</span><i style="width:${(v / max) * 100}%"></i><span>${v}${p.unit ? ' ' + p.unit : ''}</span></div>`).join('');
+  win.innerHTML = `<div class="titlebar"><div class="dots"><button data-close aria-label="Close"></button><button aria-label="Minimise" data-close></button></div><span class="name">${p.file}.md</span></div>
+    <div class="body"><h2>${p.title}</h2><div class="stat"><b>${p.stat}</b><span>${p.statLabel}</span></div>
+    <p>${p.text}</p>${bars ? `<div class="bars">${bars}</div>` : ''}<div class="tags">${p.tags}</div>
+    <a class="btn primary" href="${p.href}" target="_blank" rel="noreferrer">Open the code</a></div>`;
+  desktop.appendChild(win);
+  makeDraggable(win);
+});
+
+// Clock
+const clock = document.getElementById('clock');
+const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' IST'; };
+tick(); setInterval(tick, 10000);
+
+// Terminal
+const out = document.getElementById('term-out');
+const input = document.getElementById('term-in');
+const print = (html, cls = '') => { const d = document.createElement('div'); d.className = 'line ' + cls; d.innerHTML = html; out.appendChild(d); document.getElementById('term-body').scrollTop = 1e6; };
+const COMMANDS = {
+  help: () => print('commands: <span class="accent">whoami</span>, <span class="accent">projects</span>, <span class="accent">open &lt;n&gt;</span>, <span class="accent">skills</span>, <span class="accent">contact</span>, <span class="accent">resume</span>, <span class="accent">clear</span>, and one <span class="accent">sudo</span> trick'),
+  whoami: () => print('Akhil Golepu. ML engineer, Hyderabad. Builds models that report how sure they are.'),
+  projects: () => PROJECTS.forEach((p, i) => print(`  ${i + 1}  ${p.file.padEnd(20)} ${p.stat}`)),
+  skills: () => print('PyTorch, scikit-learn, XGBoost, YOLO, OpenCV, GTSAM, DVC, MLflow, Docker, FastAPI, PostgreSQL'),
+  contact: () => { print('opening contact.mail…'); openWin('contact'); },
+  resume: () => { print('downloading résumé.pdf…'); location.href = '/resume/AkhilG_resume.pdf'; },
+  clear: () => { out.innerHTML = ''; },
+  ls: () => print('projects/  training.run  résumé.pdf  contact.mail'),
+};
+input.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const cmd = input.value.trim(); input.value = '';
+  print(`<span class="accent">~ $</span> ${cmd.replace(/</g, '&lt;')}`);
+  if (!cmd) return;
+  const [name, arg] = cmd.split(/\s+/);
+  if (cmd.startsWith('sudo hire')) { print('permission granted. great choice.'); burst(); setTimeout(() => openWin('contact'), 600); return; }
+  if (name === 'open' && PROJECTS[arg - 1]) { print(`opening ${PROJECTS[arg - 1].file}.md…`); openWin('p-' + PROJECTS[arg - 1].id); return; }
+  (COMMANDS[name] || (() => print(`command not found: ${name.replace(/</g, '&lt;')}. try <span class="accent">help</span>`)))();
+});
+document.getElementById('term-body').addEventListener('click', () => input.focus());
+print('AkhilOS 1.0. type <span class="accent">help</span> to look around.');
+
+function burst() {
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    const x = innerWidth / 2, y = innerHeight / 2;
+    c.style.left = x + 'px'; c.style.top = y + 'px';
+    if (i % 3 === 0) c.style.background = '#111';
+    document.body.appendChild(c);
+    const a = Math.random() * Math.PI * 2, v = 200 + Math.random() * 400;
+    c.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }],
+      { duration: 1200 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => c.remove();
+  }
+}
+
+// Training run: a loss curve that trains, converges, and starts again.
+const cv = document.getElementById('loss'), g = cv.getContext('2d');
+const EPOCHS = 60; let epoch = 0; let train = [], val = [];
+function stepTrain() {
+  if (epoch >= EPOCHS) { epoch = 0; train = []; val = []; }
+  epoch++;
+  const base = 1.9 * Math.exp(-epoch / 11) + .18;
+  train.push(base + (Math.random() - .5) * .06);
+  val.push(base + .07 + Math.max(0, (epoch - 42) * .004) + (Math.random() - .5) * .08);
+  draw();
+}
+function draw() {
+  const w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#d6d6d0'; g.lineWidth = 1;
+  for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(0, i * h / 5); g.lineTo(w, i * h / 5); g.stroke(); }
+  const plot = (arr, colour, width, dash) => {
+    g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.beginPath();
+    arr.forEach((v, i) => { const x = (i / (EPOCHS - 1)) * w, y = h - (v / 2.2) * h; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke(); g.setLineDash([]);
+  };
+  plot(val, '#111', 3, [8, 6]); plot(train, '#3b3bff', 5, []);
+  document.getElementById('epoch').textContent = `epoch ${epoch}/${EPOCHS}`;
+  document.getElementById('lossval').textContent = `val loss ${val.at(-1)?.toFixed(3) ?? '—'}`;
+  document.getElementById('progress').style.width = (epoch / EPOCHS) * 100 + '%';
+}
+setInterval(stepTrain, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1000 : 180);
+focusWin(document.getElementById('win-terminal'));
+</script>
+</body>
+</html>

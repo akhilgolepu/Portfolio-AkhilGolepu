@@ -1,32 +1,48 @@
-// v2
-import { Toaster } from "@/components/ui/toaster"
-import { QueryClientProvider } from '@tanstack/react-query'
-import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { ThemeProvider } from '@/lib/ThemeContext';
-import Navbar from '@/components/Navbar';
-import CustomCursor from '@/components/CustomCursor';
-import Home from '@/pages/Home';
-import Contact from '@/pages/Contact';
-import NotFound from '@/pages/NotFound';
+import Hero from '@/components/Hero';
+import Work from '@/components/Work';
+import { About, Credentials } from '@/components/Background';
+import Contact from '@/components/Contact';
+import Detector from '@/components/Detector';
+import ScrollMeter from '@/components/ScrollMeter';
+import { PROFILE } from '@/data/content';
 
-function App() {
+const NAV = [
+  { label: 'Work', href: '#work' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
+];
+
+export default function App() {
   return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <CustomCursor />
-          <Navbar />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
-        <Toaster />
-      </QueryClientProvider>
-    </ThemeProvider>
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <nav className="nav" aria-label="Main">
+        <ScrollMeter />
+        <a className="nav__name" href="#top">{PROFILE.name}</a>
+        <ul className="nav__links">
+          {NAV.map((n) => (
+            <li key={n.href}><a href={n.href}>{n.label}</a></li>
+          ))}
+          <li><a href={PROFILE.resume} download>Résumé</a></li>
+        </ul>
+      </nav>
+
+      <main id="main" className="page">
+        <Hero />
+        <Work />
+        <About />
+        <Credentials />
+        <Contact />
+      </main>
+
+      <footer className="footer page">
+        <p>© {new Date().getFullYear()} {PROFILE.name}</p>
+        <p>
+          Built with React and a small WebGL shader. The colours come from viridis, the default colour map in
+          matplotlib.
+        </p>
+      </footer>
+      <Detector />
+    </>
   );
 }
-
-export default App;

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 3: Kinetic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,50..150,100..900;1,50..150,100..900&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #0d0d0d;
+    --white: #efefea;
+    --grey: #8c8c86;
+    --accent: #ff2e93;
+    --display: 'Anybody', sans-serif;
+    --body: 'Inter Tight', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--white); color: var(--black); font-family: var(--body); overflow-x: clip; }
+  a { color: inherit; }
+  @media (hover: hover) { body, a, button { cursor: none; } }
+
+  /* Cursor blob */
+  .blob { position: fixed; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent);
+    pointer-events: none; z-index: 100; display: grid; place-items: center; font: 700 12px var(--body); color: var(--black);
+    transition: width .3s cubic-bezier(.3,1.5,.5,1), height .3s cubic-bezier(.3,1.5,.5,1), margin .3s cubic-bezier(.3,1.5,.5,1); }
+  .blob span { opacity: 0; transition: opacity .2s; }
+  .blob.big { width: 86px; height: 86px; margin: -43px 0 0 -43px; }
+  .blob.big span { opacity: 1; }
+  @media (hover: none) { .blob { display: none; } }
+
+  /* Nav */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
+    padding: 20px clamp(18px, 3vw, 40px); mix-blend-mode: difference; color: #fff; font-weight: 600; font-size: 15px; }
+  .nav nav { display: flex; gap: 26px; }
+  .nav a { text-decoration: none; }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 100px clamp(18px, 3vw, 40px) 40px; position: relative; overflow: hidden; }
+  .name { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .8; font-size: clamp(64px, 15.5vw, 300px);
+    letter-spacing: -.02em; user-select: none; }
+  .name .line { display: block; width: max-content; white-space: nowrap; line-height: .84; }
+  .name .ch { display: inline-block; transform-origin: 50% 100%; font-variation-settings: 'wdth' 100, 'wght' 750; transition: font-variation-settings .18s ease-out, transform .25s cubic-bezier(.3,1.6,.5,1), color .2s; }
+  .hero-foot { display: flex; justify-content: space-between; align-items: end; gap: 28px; flex-wrap: wrap; margin-top: clamp(28px, 5vh, 56px); }
+  .hero-foot p { margin: 0; max-width: 30ch; font-size: clamp(20px, 2vw, 28px); line-height: 1.25; font-weight: 500; }
+  .sticker { display: inline-block; background: var(--accent); color: var(--black); font-weight: 700; padding: 12px 20px; border-radius: 999px;
+    transform: rotate(-4deg); font-size: 16px; }
+  .sticker:hover { animation: wobble .5s; }
+  @keyframes wobble { 30% { transform: rotate(5deg) scale(1.06); } 60% { transform: rotate(-7deg); } }
+
+  /* Marquee */
+  .marquee { background: var(--black); color: var(--white); overflow: hidden; padding: 22px 0; white-space: nowrap; }
+  .marquee .track { display: inline-flex; gap: 40px; font-family: var(--display); font-weight: 700; font-size: clamp(32px, 5vw, 72px);
+    font-variation-settings: 'wdth' 140; text-transform: uppercase; will-change: transform; }
+  .marquee .star { color: var(--accent); }
+
+  /* Statement revealed by scroll */
+  .statement { padding: clamp(100px, 16vw, 220px) clamp(18px, 3vw, 40px); }
+  .statement p { margin: 0; max-width: 18ch; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 7vw, 120px); line-height: .95;
+    font-variation-settings: 'wdth' 85; letter-spacing: -.02em; }
+  .statement .w { color: #cfcfc8; transition: color .25s; }
+  .statement .w.on { color: var(--black); }
+  .statement .w.hot.on { color: var(--accent); }
+
+  /* Horizontal project gallery */
+  .gallery { position: relative; height: 420vh; background: var(--black); }
+  .gallery .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+  .gallery .track { display: flex; height: 100%; will-change: transform; }
+  .panel { flex: none; width: 100vw; height: 100%; padding: 110px clamp(18px, 3vw, 40px) 48px; display: grid; grid-template-rows: auto 1fr auto; }
+  .panel.dark { background: var(--black); color: var(--white); }
+  .panel.light { background: var(--white); color: var(--black); }
+  .panel.hot { background: var(--accent); color: var(--black); }
+  .panel .top { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; }
+  .panel .metric { align-self: center; font-family: var(--display); font-weight: 900; font-size: clamp(110px, 24vw, 420px); line-height: .8; letter-spacing: -.04em;
+    font-variation-settings: 'wdth' 70; }
+  .panel .metric small { display: block; font-family: var(--body); font-weight: 500; font-size: clamp(16px, 1.5vw, 20px); letter-spacing: 0; line-height: 1.4; margin-top: 22px; max-width: 30ch; opacity: .75; }
+  .panel .bottom { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 32px; align-items: end; }
+  .panel h3 { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(34px, 4.4vw, 72px); line-height: .9;
+    font-variation-settings: 'wdth' 120; }
+  .panel p { margin: 0; font-size: 17px; line-height: 1.5; max-width: 44ch; }
+  .panel .go { display: inline-grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; border: 2px solid currentColor;
+    text-decoration: none; font-weight: 700; transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+  .panel .go:hover { transform: scale(1.1) rotate(-8deg); }
+  .panel.dark .go:hover { background: var(--accent); color: var(--black); border-color: var(--accent); }
+  .panel.light .go:hover { background: var(--black); color: var(--white); }
+  .panel.hot .go:hover { background: var(--black); color: var(--accent); }
+
+  /* Contact */
+  .contact { background: var(--accent); padding: clamp(80px, 12vw, 160px) clamp(18px, 3vw, 40px); }
+  .contact h2 { margin: 0; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(56px, 11vw, 200px); line-height: .82;
+    font-variation-settings: 'wdth' 60; letter-spacing: -.02em; }
+  .contact a { display: inline-block; margin-top: 40px; font-family: var(--display); font-weight: 700; font-size: clamp(24px, 4vw, 60px);
+    font-variation-settings: 'wdth' 110; text-underline-offset: .12em; text-decoration-thickness: 4px; }
+
+  .note { position: fixed; left: 16px; bottom: 16px; z-index: 60; font: 700 12px var(--body); background: var(--black); color: var(--accent); padding: 8px 12px; }
+
+  @media (max-width: 760px) {
+    .gallery { height: auto; }
+    .gallery .sticky { position: static; height: auto; }
+    .gallery .track { flex-direction: column; transform: none !important; }
+    .panel { width: 100%; min-height: 90vh; }
+    .panel .bottom { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .name .ch { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="blob" id="blob"><span>View</span></div>
+
+<header class="nav">
+  <a href="#">Akhil Golepu</a>
+  <nav><a href="#work">Work</a><a href="#">About</a><a href="#contact">Contact</a><a href="#">Résumé</a></nav>
+</header>
+
+<section class="hero">
+  <h1 class="name" id="name" aria-label="Akhil Golepu">
+    <span class="line" aria-hidden="true">AKHIL</span>
+    <span class="line" aria-hidden="true">GOLEPU</span>
+  </h1>
+  <div class="hero-foot">
+    <p>Machine-learning engineer building systems that say how sure they are.</p>
+    <span class="sticker">Open to internships &amp; full-time roles</span>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track" id="marquee"></div>
+</div>
+
+<section class="statement">
+  <p id="statement">A confident wrong answer is worse than no answer. So I build models that measure their own uncertainty, and say so.</p>
+</section>
+
+<section class="gallery" id="work" aria-label="Selected work">
+  <div class="sticky">
+    <div class="track" id="track">
+      <article class="panel dark">
+        <div class="top"><span>Selected work</span><span>1 of 4</span></div>
+        <div class="metric">17.3m<small>position error with no GPS, against 91.5 m from odometry alone</small></div>
+        <div class="bottom"><h3>Terrain-relative navigation</h3><p>Matches a drone’s camera frames against a satellite map and refuses to publish a position it can’t back up.</p><a class="go" href="https://github.com/akhilgolepu/terrain-relative-navigation-belief">Code</a></div>
+      </article>
+      <article class="panel hot">
+        <div class="top"><span>Selected work</span><span>2 of 4</span></div>
+        <div class="metric">0.590<small>forecast skill six months ahead, on years no model saw in training</small></div>
+        <div class="bottom"><h3>AquaSense groundwater</h3><p>Water-level forecasts at 5,000 wells across India, with uncertainty that holds for shallow and deep wells alike.</p><a class="go" href="https://github.com/akhilgolepu/aquasense-groundwater-forecasting">Code</a></div>
+      </article>
+      <article class="panel light">
+        <div class="top"><span>Selected work</span><span>3 of 4</span></div>
+        <div class="metric">0.846<small>test ROC-AUC, with calibration error of 0.018</small></div>
+        <div class="bottom"><h3>Churn service</h3><p>Calibrated churn scores, a threshold set from real costs, and model versions that promote and roll back on their own.</p><a class="go" href="https://customer-churn-prediction-alpha-one.vercel.app">Live</a></div>
+      </article>
+      <article class="panel dark">
+        <div class="top"><span>Selected work</span><span>4 of 4</span></div>
+        <div class="metric">99.5%<small>plate detection mAP@50 on Indian licence plates</small></div>
+        <div class="bottom"><h3>Number plate recognition</h3><p>YOLOv8 finds the plate, transformer OCR reads it, and a rules layer fixes look-alike characters.</p><a class="go" href="https://github.com/akhilgolepu/ANPR">Code</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <h2>Let’s build something sure.</h2>
+  <a href="mailto:akhilgolepu9@gmail.com">akhilgolepu9@gmail.com</a>
+</section>
+
+<div class="note">Concept 3 of 3: Kinetic</div>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Split the name into letters that swell and stretch near the cursor.
+const name = document.getElementById('name');
+name.querySelectorAll('.line').forEach((line) => {
+  line.innerHTML = [...line.textContent].map((c) => `<span class="ch">${c}</span>`).join('');
+});
+const chars = [...name.querySelectorAll('.ch')];
+// Size each line on its own so both fill the full width at rest.
+function fitName() {
+  const width = name.clientWidth;
+  name.querySelectorAll('.line').forEach((line) => {
+    line.style.fontSize = '100px';
+    const natural = line.getBoundingClientRect().width;
+    line.style.fontSize = Math.min((width / natural) * 100, innerHeight * 0.36) + 'px';
+  });
+}
+document.fonts.ready.then(fitName);
+addEventListener('resize', fitName);
+let mouse = { x: -9999, y: -9999 };
+addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; });
+function kinetic() {
+  for (const ch of chars) {
+    const r = ch.getBoundingClientRect();
+    const d = Math.hypot(r.left + r.width / 2 - mouse.x, r.top + r.height / 2 - mouse.y);
+    // Letters near the cursor squash narrow, get heavier and stretch upward.
+    const k = Math.max(0, 1 - d / 380) ** 1.4;
+    ch.style.fontVariationSettings = `'wdth' ${(100 - k * 48).toFixed(1)}, 'wght' ${(750 + k * 150).toFixed(0)}`;
+    ch.style.transform = `scaleY(${(1 + k * 0.32).toFixed(3)})`;
+    ch.style.color = k > 0.5 ? 'var(--accent)' : '';
+  }
+}
+
+// Marquee that speeds up with scroll velocity.
+const marquee = document.getElementById('marquee');
+const words = ['Computer vision', 'Forecasting', 'MLOps', 'Uncertainty', 'Calibration', 'Remote sensing'];
+marquee.innerHTML = [...words, ...words, ...words].map((w) => `<span>${w}</span><span class="star">✺</span>`).join('');
+let mx = 0, lastY = scrollY, vel = 0;
+
+// Statement words light up as you scroll past.
+const st = document.getElementById('statement');
+st.innerHTML = st.textContent.split(' ').map((w) => `<span class="w${/uncertainty|sure|say/i.test(w) ? ' hot' : ''}">${w}</span>`).join(' ');
+const ws = [...st.querySelectorAll('.w')];
+
+// Horizontal gallery driven by vertical scroll.
+const gallery = document.getElementById('work');
+const track = document.getElementById('track');
+const mobile = () => innerWidth <= 760;
+
+// Cursor blob
+const blob = document.getElementById('blob');
+let bx = 0, by = 0;
+document.querySelectorAll('a, .go').forEach((a) => {
+  a.addEventListener('pointerenter', () => blob.classList.add('big'));
+  a.addEventListener('pointerleave', () => blob.classList.remove('big'));
+});
+
+function frame() {
+  if (!reduce) kinetic();
+  vel = vel * .9 + (scrollY - lastY) * .1; lastY = scrollY;
+  mx -= reduce ? 0 : 1.2 + Math.abs(vel) * .6;
+  const half = marquee.scrollWidth / 3;
+  if (-mx > half) mx += half;
+  marquee.style.transform = `translateX(${mx}px)`;
+
+  const sr = st.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (innerHeight * .8 - sr.top) / (sr.height + innerHeight * .3)));
+  ws.forEach((w, i) => w.classList.toggle('on', i / ws.length < p));
+
+  if (!mobile()) {
+    const gr = gallery.getBoundingClientRect();
+    const total = gallery.offsetHeight - innerHeight;
+    const prog = Math.min(1, Math.max(0, -gr.top / total));
+    track.style.transform = `translateX(${-prog * (track.scrollWidth - innerWidth)}px)`;
+  }
+
+  bx += (mouse.x - bx) * .2; by += (mouse.y - by) * .2;
+  blob.style.transform = `translate(${bx}px, ${by}px)`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

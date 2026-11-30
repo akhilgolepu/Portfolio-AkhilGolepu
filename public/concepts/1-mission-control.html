@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 1: Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --night: #080d16;
+    --panel: #0c1626;
+    --line: #1c2738;
+    --text: #e8eef6;
+    --dim: #8b95a5;
+    --signal: #ff6a2b;
+    --display: 'Big Shoulders Display', sans-serif;
+    --body: 'IBM Plex Sans', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--night); color: var(--text); font-family: var(--body); }
+  a { color: inherit; }
+
+  /* Hero ------------------------------------------------------------- */
+  .hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; cursor: none; }
+  #terrain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 30% 70%, transparent 40%, rgba(8,13,22,.85) 100%); }
+
+  .bar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+    padding: 22px clamp(20px, 4vw, 56px); font-family: var(--mono); font-size: 12px; color: var(--dim); z-index: 3; }
+  .bar nav { display: flex; gap: 28px; }
+  .bar a { text-decoration: none; color: var(--text); }
+  .bar a:hover { color: var(--signal); }
+  .callsign { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
+  .callsign i { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 12px var(--signal); }
+
+  .title { position: absolute; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: clamp(32px, 7vh, 72px); z-index: 2; pointer-events: none; }
+  .title h1 { margin: 0; font-family: var(--display); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(88px, 17vw, 300px); line-height: .82; letter-spacing: -.01em; }
+  .title h1 span { display: block; }
+  .title h1 .outline { color: transparent; -webkit-text-stroke: 2px var(--text); }
+  .title .row { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-top: 28px; flex-wrap: wrap; }
+  .title p { margin: 0; max-width: 34ch; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; }
+  .title p b { color: var(--signal); font-weight: 600; }
+  .cta { pointer-events: auto; display: flex; gap: 12px; }
+  .btn { font-family: var(--mono); font-size: 13px; text-decoration: none; padding: 14px 20px; border: 1px solid var(--text); border-radius: 2px; }
+  .btn.solid { background: var(--signal); border-color: var(--signal); color: var(--night); font-weight: 600; }
+  .btn:hover { background: var(--text); color: var(--night); }
+
+  /* Drone reticle that follows the cursor */
+  .reticle { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; }
+  .reticle .ring { position: absolute; width: 120px; height: 120px; left: -60px; top: -60px; border-radius: 50%;
+    border: 1.5px var(--ring, solid) var(--signal); transition: width .25s, height .25s, left .25s, top .25s; }
+  .reticle .ring::before, .reticle .ring::after { content: ''; position: absolute; background: var(--signal); }
+  .reticle .ring::before { left: 50%; top: -14px; bottom: -14px; width: 1.5px; transform: translateX(-50%);
+    -webkit-mask: linear-gradient(#000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); mask: linear-gradient(#000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); }
+  .reticle .ring::after { top: 50%; left: -14px; right: -14px; height: 1.5px; transform: translateY(-50%);
+    -webkit-mask: linear-gradient(90deg, #000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); mask: linear-gradient(90deg, #000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); }
+  .reticle .dot { position: absolute; width: 6px; height: 6px; left: -3px; top: -3px; border-radius: 50%; background: var(--signal); }
+  .reticle .ellipse { position: absolute; border: 1px dashed var(--signal); border-radius: 50%; opacity: .6; }
+  .readout { position: absolute; left: 78px; top: -40px; font-family: var(--mono); font-size: 11px; line-height: 1.7; white-space: nowrap;
+    color: var(--text); background: rgba(8,13,22,.72); padding: 6px 10px; border-left: 2px solid var(--signal); }
+  .readout .state { color: var(--signal); font-weight: 600; letter-spacing: .06em; }
+
+  .hint { position: absolute; right: clamp(20px, 4vw, 56px); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl;
+    font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .08em; z-index: 2; }
+
+  /* Missions --------------------------------------------------------- */
+  .missions { padding: clamp(80px, 12vw, 160px) clamp(20px, 4vw, 56px); border-top: 1px solid var(--line);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 80px 80px; background-position: -1px -1px; }
+  .missions header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 56px; }
+  .missions h2 { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(56px, 8vw, 128px); line-height: .9; }
+  .missions header p { margin: 0; max-width: 40ch; color: var(--dim); font-size: 18px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 24px; }
+  .mission { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 32px; overflow: hidden;
+    transition: transform .3s, border-color .3s; }
+  .mission:hover { transform: translateY(-6px); border-color: var(--signal); }
+  .mission .code { font-family: var(--mono); font-size: 12px; color: var(--signal); }
+  .mission h3 { margin: 14px 0 12px; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 48px; line-height: .95; }
+  .mission p { margin: 0 0 24px; color: var(--dim); line-height: 1.55; max-width: 52ch; }
+  .telemetry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 24px; }
+  .telemetry div { background: var(--night); padding: 14px; }
+  .telemetry b { display: block; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; }
+  .telemetry span { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .telemetry .hot b { color: var(--signal); }
+  .mission svg { width: 100%; height: 120px; display: block; }
+  .mission .tags { margin-top: 20px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+
+  .note { position: fixed; left: 16px; bottom: 16px; z-index: 10; font: 600 12px var(--mono); background: var(--signal); color: var(--night); padding: 8px 12px; }
+  @media (hover: none) { .hero { cursor: auto; } .hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .mission { transition: none; } }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
+
+  <div class="bar">
+    <span class="callsign"><i></i>AKHIL GOLEPU / ML ENGINEER</span>
+    <nav><a href="#missions">Missions</a><a href="#">About</a><a href="#">Contact</a><a href="#">Résumé</a></nav>
+  </div>
+
+  <div class="title">
+    <h1><span>Akhil</span><span class="outline">Golepu</span></h1>
+    <div class="row">
+      <p>I build machine-learning systems that <b>know when they’re wrong</b>, from GPS-free drone navigation to groundwater forecasts.</p>
+      <div class="cta"><a class="btn solid" href="#missions">See the missions</a><a class="btn" href="#">Résumé</a></div>
+    </div>
+  </div>
+
+  <div class="hint">Move the drone. Hold still for a strong fix.</div>
+
+  <div class="reticle" id="reticle" aria-hidden="true">
+    <div class="ellipse" id="ellipse"></div>
+    <div class="ring"></div>
+    <div class="dot"></div>
+    <div class="readout" id="readout"></div>
+  </div>
+</section>
+
+<section class="missions" id="missions">
+  <header>
+    <h2>Missions</h2>
+    <p>Each result comes from data the model never saw in training, and each one says where it falls short.</p>
+  </header>
+  <div class="grid">
+    <article class="mission">
+      <div class="code">MSN-01 / GNSS-DENIED NAVIGATION</div>
+      <h3>Terrain-relative navigation</h3>
+      <p>Finds a drone’s position without GPS by matching camera frames against a satellite map, and refuses to publish a fix it can’t back up.</p>
+      <div class="telemetry">
+        <div class="hot"><b>17.3 m</b><span>fused error</span></div>
+        <div><b>91.5 m</b><span>odometry alone</span></div>
+        <div><b>0.96</b><span>95% ellipse coverage</span></div>
+      </div>
+      <svg viewBox="0 0 520 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="#1c2738" stroke-width="1" points="0,110 520,110" />
+        <polyline fill="none" stroke="#8b95a5" stroke-width="2" stroke-dasharray="4 4" points="0,100 80,92 160,80 240,66 320,50 400,34 520,10" />
+        <polyline fill="none" stroke="#ff6a2b" stroke-width="3" points="0,100 80,96 160,94 240,97 320,93 400,95 520,92" />
+      </svg>
+      <div class="tags">GTSAM / ROS 2 / OPENCV / CALIBRATION</div>
+    </article>
+    <article class="mission">
+      <div class="code">MSN-02 / FORECASTING</div>
+      <h3>AquaSense groundwater</h3>
+      <p>Forecasts water levels 3 to 12 months ahead at 5,000 wells across India, with uncertainty that holds for shallow and deep wells alike.</p>
+      <div class="telemetry">
+        <div class="hot"><b>0.590</b><span>skill at 6 months</span></div>
+        <div><b>5,000</b><span>wells</span></div>
+        <div><b>≤3 pp</b><span>coverage gap</span></div>
+      </div>
+      <svg viewBox="0 0 520 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,70 C60,40 120,90 180,60 S300,30 360,62 S460,80 520,50 L520,100 C460,120 420,100 360,96 S240,70 180,94 S60,110 0,104 Z" fill="rgba(255,106,43,.18)" />
+        <path d="M0,86 C60,64 120,100 180,78 S300,52 360,80 S460,92 520,74" fill="none" stroke="#ff6a2b" stroke-width="3" />
+      </svg>
+      <div class="tags">XGBOOST / LSTM / CONFORMAL PREDICTION</div>
+    </article>
+  </div>
+</section>
+
+<div class="note">Concept 1 of 3: Mission Control</div>
+
+<script>
+// ---- Animated topographic map: value-noise height field, contoured with marching squares.
+const canvas = document.getElementById('terrain');
+const ctx = canvas.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, dpr, cols, rows;
+const CELL = 16;
+const perm = new Uint8Array(512);
+{ const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+const fade = (t) => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  const fx = fade(x - X), fy = fade(y - Y), fz = fade(z - Z);
+  const h = (i, j, k) => perm[(perm[(perm[(X + i) & 255] + Y + j) & 255] + Z + k) & 255] / 255;
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h(0,0,0), h(1,0,0), fx), l(h(0,1,0), h(1,1,0), fx), fy),
+           l(l(h(0,0,1), h(1,0,1), fx), l(h(0,1,1), h(1,1,1), fx), fy), fz);
+}
+const field = (x, y, t) => vnoise(x * .0055, y * .0055, t) * .7 + vnoise(x * .014, y * .014, t * 1.3) * .24 + vnoise(x * .035, y * .035, t) * .06;
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
+}
+resize(); addEventListener('resize', resize);
+
+let vals = new Float32Array(0);
+function drawTerrain(t) {
+  if (vals.length !== cols * rows) vals = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) vals[j * cols + i] = field(i * CELL, j * CELL, t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const levels = 14;
+  for (let L = 1; L < levels; L++) {
+    const iso = 0.18 + (L / levels) * 0.64;
+    const major = L % 4 === 0;
+    ctx.strokeStyle = major ? 'rgba(232,238,246,.32)' : 'rgba(232,238,246,.13)';
+    ctx.lineWidth = major ? 1.3 : .8;
+    ctx.beginPath();
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const a = vals[j * cols + i], b = vals[j * cols + i + 1], c = vals[(j + 1) * cols + i + 1], d = vals[(j + 1) * cols + i];
+      const idx = (a > iso) | ((b > iso) << 1) | ((c > iso) << 2) | ((d > iso) << 3);
+      if (idx === 0 || idx === 15) continue;
+      const x = i * CELL, y = j * CELL;
+      const lerp = (p, q) => (iso - p) / (q - p);
+      const top = [x + CELL * lerp(a, b), y], right = [x + CELL, y + CELL * lerp(b, c)];
+      const bottom = [x + CELL * lerp(d, c), y + CELL], left = [x, y + CELL * lerp(a, d)];
+      const seg = (p, q) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); };
+      switch (idx) {
+        case 1: case 14: seg(left, top); break;
+        case 2: case 13: seg(top, right); break;
+        case 3: case 12: seg(left, right); break;
+        case 4: case 11: seg(right, bottom); break;
+        case 5: seg(left, top); seg(right, bottom); break;
+        case 6: case 9: seg(top, bottom); break;
+        case 7: case 8: seg(left, bottom); break;
+        case 10: seg(top, right); seg(left, bottom); break;
+      }
+    }
+    ctx.stroke();
+  }
+}
+
+// ---- Drone reticle with a trust state, like the navigation project's belief.
+const ret = document.getElementById('reticle');
+const readout = document.getElementById('readout');
+const ellipse = document.getElementById('ellipse');
+const hero = document.getElementById('hero');
+let target = { x: innerWidth * .62, y: innerHeight * .42 }, pos = { ...target }, speed = 0, lastMove = 0;
+hero.addEventListener('pointermove', (e) => {
+  const r = hero.getBoundingClientRect();
+  target = { x: e.clientX - r.left, y: e.clientY - r.top }; lastMove = performance.now();
+});
+// One accent colour: states differ by label and ring style, not hue.
+const STATES = [
+  { name: 'STRONG', ring: 'solid' },
+  { name: 'AGING', ring: 'dashed' },
+  { name: 'UNCERTAIN', ring: 'dotted' },
+];
+function updateReticle(now) {
+  const dx = target.x - pos.x, dy = target.y - pos.y;
+  pos.x += dx * .09; pos.y += dy * .09;
+  speed = speed * .9 + Math.hypot(dx, dy) * .1;
+  const s = speed < 8 ? STATES[0] : speed < 40 ? STATES[1] : STATES[2];
+  const radius = 26 + Math.min(140, speed * 2.2);
+  ret.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+  ret.style.setProperty('--ring', s.ring);
+  Object.assign(ellipse.style, { width: radius * 2.4 + 'px', height: radius * 1.6 + 'px', left: -radius * 1.2 + 'px', top: -radius * .8 + 'px' });
+  const lat = (17.385 + (pos.y - H / 2) * -0.00009).toFixed(4);
+  const lon = (78.4867 + (pos.x - W / 2) * 0.00011).toFixed(4);
+  const conf = Math.max(0.41, 0.98 - speed * 0.012).toFixed(2);
+  const alt = Math.round(120 + field(pos.x, pos.y, now / 9000) * 380);
+  readout.innerHTML = `LAT ${lat} N<br>LON ${lon} E<br>ALT ${alt} m · CONF ${conf}<br><span class="state">${s.name}</span> ±${Math.round(radius * .4)} m`;
+}
+
+function loop(now) {
+  drawTerrain(reduce ? 0 : now / 9000);
+  updateReticle(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

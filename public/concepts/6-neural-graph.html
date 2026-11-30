@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept 6: Neural Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #0e0e0d; --panel: #171716; --ink: #f1f0ea; --dim: #8d8c86; --rule: #2a2a28; --accent: #ffd60a;
+    --sans: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'IBM Plex Mono', monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+  a { color: inherit; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .top { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: start; padding: 26px clamp(18px, 3vw, 40px); pointer-events: none; z-index: 2; }
+  .top h1 { margin: 0; font-weight: 900; font-size: clamp(40px, 6vw, 92px); line-height: .9; letter-spacing: -.035em; }
+  .top h1 span { display: block; color: var(--dim); font-weight: 500; font-size: clamp(16px, 1.4vw, 20px); letter-spacing: 0; margin-top: 14px; max-width: 32ch; line-height: 1.4; }
+  .top nav { display: flex; gap: 24px; font-size: 14px; pointer-events: auto; }
+  .top nav a { text-decoration: none; }
+  .top nav a:hover { color: var(--accent); }
+
+  .help { position: fixed; left: clamp(18px, 3vw, 40px); bottom: 26px; z-index: 2; font-family: var(--mono); font-size: 12px; color: var(--dim); display: flex; gap: 22px; flex-wrap: wrap; }
+  .help b { color: var(--accent); font-weight: 500; }
+  .status { position: fixed; right: clamp(18px, 3vw, 40px); bottom: 22px; z-index: 2; display: inline-flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 500;
+    background: var(--panel); border: 1px solid var(--rule); padding: 10px 16px; border-radius: 99px; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); z-index: 5; background: var(--panel); border-left: 1px solid var(--rule);
+    padding: 34px 32px; overflow: auto; transform: translateX(105%); transition: transform .45s cubic-bezier(.2,.9,.2,1); }
+  .panel.open { transform: none; }
+  .panel .close { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
+  .panel .close:hover { border-color: var(--accent); color: var(--accent); }
+  .panel .kicker { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .panel h2 { margin: 10px 0 18px; font-size: 38px; line-height: 1; letter-spacing: -.025em; font-weight: 900; max-width: 12ch; }
+  .panel .big { font-size: 72px; font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--accent); }
+  .panel .big small { display: block; font-size: 14px; font-weight: 400; color: var(--dim); letter-spacing: 0; margin-top: 8px; }
+  .panel p { color: #c9c8c1; line-height: 1.6; margin: 22px 0; }
+  .panel .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .panel .chips span { font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); padding: 5px 10px; border-radius: 99px; }
+  .panel .go { display: inline-block; margin-top: 26px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; padding: 13px 20px; border-radius: 99px; }
+
+  .note { position: fixed; left: 16px; top: 50%; z-index: 9; font: 500 12px var(--mono); background: var(--accent); color: var(--bg); padding: 8px 12px; writing-mode: vertical-rl; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="An interactive network of Akhil's projects and skills"></canvas>
+
+<header class="top">
+  <h1>Akhil Golepu<span>ML engineer. Every project here is connected by one idea: models should say how sure they are.</span></h1>
+  <nav><a href="#">About</a><a href="mailto:akhilgolepu9@gmail.com">Contact</a><a href="#">Résumé</a></nav>
+</header>
+
+<div class="help"><span><b>drag</b> any node</span><span><b>hover</b> to trace connections</span><span><b>click</b> a project</span></div>
+<div class="status"><i></i>Open to internships and full-time roles</div>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div id="panel-body"></div>
+</aside>
+
+<div class="note">Concept 6 of 6: Neural Graph</div>
+
+<script>
+const PROJECTS = [
+  { id: 'trn', label: 'Terrain navigation', big: '17.3 m', bigLabel: 'position error without GPS, vs 91.5 m from odometry alone', kicker: 'Project / GNSS-denied navigation',
+    text: 'Matches a drone’s camera frames against a satellite map, fuses the fixes in a factor graph, and refuses to publish a position it can’t back up. Built in simulation on public data.',
+    skills: ['Computer vision', 'Calibration', 'GTSAM', 'Python'], href: 'https://github.com/akhilgolepu/terrain-relative-navigation-belief' },
+  { id: 'aqua', label: 'AquaSense', big: '0.590', bigLabel: 'forecast skill six months ahead, on years no model saw', kicker: 'Project / forecasting',
+    text: 'Water-level forecasts for about 5,000 wells across India, 3 to 12 months ahead, with conformal intervals that hold for shallow and deep wells alike.',
+    skills: ['Forecasting', 'Conformal prediction', 'XGBoost', 'PyTorch', 'Python'], href: 'https://github.com/akhilgolepu/aquasense-groundwater-forecasting' },
+  { id: 'churn', label: 'Churn service', big: '0.846', bigLabel: 'test ROC-AUC, calibration error 0.018', kicker: 'Project / MLOps',
+    text: 'Calibrated churn probabilities, a decision threshold set from stated costs, and a model lifecycle with shadow, canary, gated promotion and automatic rollback.',
+    skills: ['Calibration', 'MLOps', 'FastAPI', 'Docker', 'Python'], href: 'https://github.com/akhilgolepu/Customer-Churn-Prediction' },
+  { id: 'anpr', label: 'Plate recognition', big: '99.48%', bigLabel: 'plate detection mAP@50', kicker: 'Project / computer vision',
+    text: 'YOLOv8 finds Indian licence plates, transformer OCR reads them, and a rules layer fixes look-alike characters before checking a vehicle registry.',
+    skills: ['Computer vision', 'YOLO', 'FastAPI', 'Docker', 'PyTorch'], href: 'https://github.com/akhilgolepu/ANPR' },
+];
+
+// Build the graph: Akhil at the centre, projects around him, skills on the outside.
+const nodes = [], edges = [], byLabel = {};
+const add = (n) => { nodes.push(n); byLabel[n.label] = n; return n; };
+const me = add({ label: 'Akhil', kind: 'me', r: 34 });
+PROJECTS.forEach((p) => { const n = add({ label: p.label, kind: 'project', r: 22, project: p }); edges.push([me, n]); });
+PROJECTS.forEach((p) => p.skills.forEach((s) => {
+  const n = byLabel[s] || add({ label: s, kind: 'skill', r: 9 });
+  edges.push([byLabel[p.label], n]);
+}));
+
+const canvas = document.getElementById('c'), g = canvas.getContext('2d');
+let W, H, dpr;
+function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; }
+resize(); addEventListener('resize', resize);
+
+const cx = () => W * (W > 900 ? .58 : .5), cy = () => H * .56;
+nodes.forEach((n, i) => {
+  const a = (i / nodes.length) * Math.PI * 2, d = n.kind === 'me' ? 0 : n.kind === 'project' ? 170 : 320;
+  n.x = cx() + Math.cos(a) * d + (Math.random() - .5) * 40; n.y = cy() + Math.sin(a) * d + (Math.random() - .5) * 40; n.vx = 0; n.vy = 0;
+});
+
+// Signals travelling along edges, like activations.
+const pulses = [];
+setInterval(() => { if (document.hidden) return; const e = edges[(Math.random() * edges.length) | 0]; pulses.push({ e, t: 0, dir: Math.random() < .5 }); }, 160);
+
+let drag = null, hover = null, mouse = { x: -1e4, y: -1e4 };
+const pick = (x, y) => nodes.slice().reverse().find((n) => Math.hypot(n.x - x, n.y - y) < Math.max(n.r + 6, 16));
+canvas.addEventListener('pointerdown', (e) => {
+  const n = pick(e.clientX, e.clientY);
+  if (!n) return;
+  drag = { n, moved: false, ox: n.x - e.clientX, oy: n.y - e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  mouse = { x: e.clientX, y: e.clientY };
+  if (drag) { drag.n.x = e.clientX + drag.ox; drag.n.y = e.clientY + drag.oy; drag.n.vx = drag.n.vy = 0; drag.moved = true; }
+  hover = drag ? drag.n : pick(e.clientX, e.clientY);
+  canvas.style.cursor = hover ? (drag ? 'grabbing' : 'grab') : 'default';
+});
+canvas.addEventListener('pointerup', () => {
+  if (drag && !drag.moved && drag.n.project) openPanel(drag.n.project);
+  drag = null;
+});
+
+const panel = document.getElementById('panel');
+function openPanel(p) {
+  document.getElementById('panel-body').innerHTML = `<div class="kicker">${p.kicker}</div><h2>${p.label}</h2>
+    <div class="big">${p.big}<small>${p.bigLabel}</small></div><p>${p.text}</p>
+    <div class="chips">${p.skills.map((s) => `<span>${s}</span>`).join('')}</div>
+    <a class="go" href="${p.href}" target="_blank" rel="noreferrer">Open the code</a>`;
+  panel.classList.add('open');
+}
+document.getElementById('close').onclick = () => panel.classList.remove('open');
+addEventListener('keydown', (e) => { if (e.key === 'Escape') panel.classList.remove('open'); });
+
+const linked = (a, b) => edges.some(([p, q]) => (p === a && q === b) || (p === b && q === a));
+function step() {
+  // forces: repulsion, springs, gentle centring
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y; const d2 = dx * dx + dy * dy + .01, d = Math.sqrt(d2);
+    const f = 7200 / d2; dx /= d; dy /= d; a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f;
+  }
+  for (const [a, b] of edges) {
+    const rest = a.kind === 'me' ? 230 : 150; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - rest) * .012;
+    a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
+  }
+  for (const n of nodes) {
+    n.vx += (cx() - n.x) * .0012; n.vy += (cy() - n.y) * .0012;
+    if (drag && drag.n === n) continue;
+    n.vx *= .86; n.vy *= .86; n.x += n.vx; n.y += n.vy;
+  }
+}
+
+function draw() {
+  step();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const focus = hover;
+  // edges
+  for (const [a, b] of edges) {
+    const on = focus && (a === focus || b === focus);
+    g.strokeStyle = on ? '#ffd60a' : focus ? 'rgba(241,240,234,.06)' : 'rgba(241,240,234,.16)';
+    g.lineWidth = on ? 2 : 1;
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+  }
+  // pulses
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i]; p.t += .025; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+    const [a, b] = p.dir ? p.e : [p.e[1], p.e[0]];
+    const x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
+    g.fillStyle = 'rgba(255,214,10,.9)'; g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill();
+  }
+  // nodes
+  for (const n of nodes) {
+    const on = !focus || n === focus || linked(n, focus);
+    g.globalAlpha = on ? 1 : .25;
+    if (n.kind === 'me') { g.fillStyle = '#ffd60a'; }
+    else if (n.kind === 'project') { g.fillStyle = n === focus ? '#ffd60a' : '#f1f0ea'; }
+    else { g.fillStyle = n === focus ? '#ffd60a' : '#55544f'; }
+    g.beginPath(); g.arc(n.x, n.y, n.r * (n === focus ? 1.15 : 1), 0, Math.PI * 2); g.fill();
+    g.fillStyle = n.kind === 'skill' ? '#b4b3ac' : '#f1f0ea';
+    g.font = n.kind === 'project' ? '700 15px "Schibsted Grotesk"' : n.kind === 'me' ? '900 14px "Schibsted Grotesk"' : '400 12px "IBM Plex Mono"';
+    g.textAlign = 'center';
+    if (n.kind === 'me') { g.fillStyle = '#0e0e0d'; g.fillText('AKHIL', n.x, n.y + 5); }
+    else g.fillText(n.label, n.x, n.y + n.r + 18);
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+document.fonts.ready.then(() => requestAnimationFrame(draw));
+</script>
+</body>
+</html>
