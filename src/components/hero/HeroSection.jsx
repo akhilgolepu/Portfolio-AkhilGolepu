@@ -81,7 +81,7 @@ export default function HeroSection() {
           <div className="inline-flex items-center gap-2 mb-8">
             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#22c55e' }} />
             <span className="font-body text-xs uppercase tracking-widest" style={{ color: 'var(--text-muted)', letterSpacing: '0.1em' }}>
-              Available for opportunities
+              Open to software engineering &amp; ML internships
             </span>
           </div>
         </AnimatedLine>
@@ -137,7 +137,7 @@ export default function HeroSection() {
             color: 'var(--text-muted)',
             letterSpacing: '-0.01em',
           }}>
-            Building to learn, deploying to scale.
+            Final-year B.Tech (CSE, AI &amp; ML) student who likes checking whether an ML result is actually true.
           </AnimatedLine>
         </div>
 
@@ -194,7 +194,7 @@ export default function HeroSection() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 1.1, duration: 0.6 }}
         >
-          {['Java', 'Python', 'MLOps', 'Computer Vision', 'PyTorch'].map((tag, i) => (
+          {['Python', 'FastAPI', 'PyTorch', 'XGBoost', 'Docker'].map((tag, i) => (
             <span key={tag} className="font-mono text-xs uppercase" style={{
               color: 'var(--text-muted)',
               letterSpacing: '0.08em',

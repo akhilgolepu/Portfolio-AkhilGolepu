@@ -5,7 +5,7 @@ const CAPABILITIES = [
   {
     id: 'ml',
     title: 'Machine Learning & DL',
-    description: 'Building and validating scalable predictive models using PyTorch, TensorFlow, Keras, and Scikit-learn. Specialized in custom CNN architectures, transfer learning techniques, and comprehensive model evaluation strategies optimized for real-world deployment.',
+    description: 'Building and, more importantly, checking models with PyTorch, scikit-learn, XGBoost and CatBoost, from LSTMs to the Chronos-2 foundation model. Time-blocked test splits, leakage tests, calibrated probabilities and prediction intervals that hit their target coverage.',
     icon: '⬡',
     span: 'col-span-2 row-span-2',
     spanMobile: 'col-span-1',
@@ -14,9 +14,9 @@ const CAPABILITIES = [
     size: 'large',
   },
   {
-    id: 'cv',
-    title: 'Computer Vision',
-    description: 'Developing high-accuracy object detection, localization, and spatial tracking systems using YOLO and OpenCV. Proficient in structural image segmentation, multi-stage image preprocessing, feature extraction, and custom data augmentation pipelines.',
+    id: 'backend',
+    title: 'Backend & APIs',
+    description: 'REST APIs in FastAPI on PostgreSQL, with SQLAlchemy models and Alembic migrations. JWT role-based access, audit logging and JSON Schema validation.',
     icon: '◎',
     span: 'col-span-1 row-span-1',
     pattern: 'rings',
@@ -25,8 +25,8 @@ const CAPABILITIES = [
   },
   {
     id: 'mlops',
-    title: 'MLOps & Automation',
-    description: 'Orchestrating automated pipelines, model tracking, and data version control using DVC and MLflow. Implementing secure containerization, environment isolation, and streamlined CI/CD workflows utilizing Docker, Git, and GitHub.',
+    title: 'MLOps & Testing',
+    description: 'Docker, GitHub Actions CI/CD with a manual approval before production, and a model registry that moves models from candidate to shadow to active and rolls back on its own. pytest throughout.',
     icon: '⟲',
     span: 'col-span-1 row-span-1',
     pattern: 'grid',
@@ -36,7 +36,7 @@ const CAPABILITIES = [
   {
     id: 'data',
     title: 'Data Science',
-    description: 'Executing complex exploratory data analysis and domain-specific feature engineering. Turning unstructured data into actionable intelligence using Pandas, NumPy, Matplotlib, and Seaborn for manipulation and data visualization.',
+    description: 'Exploratory analysis and feature engineering with pandas and NumPy, model explanations with SHAP, and evaluation on held-out data the model never saw.',
     icon: '⬡',
     span: 'col-span-1 row-span-1',
     pattern: 'wave',
@@ -45,8 +45,8 @@ const CAPABILITIES = [
   },
   {
     id: 'programming',
-    title: 'Programming & Infrastructure',
-    description: 'Writing scalable backend logic and structural database schemas using Python, SQL (PostgreSQL), and Java. Provisioning development workspaces and managing live application hosting across Linux (Ubuntu), Jupyter, Vercel, and Render.',
+    title: 'Programming & Tools',
+    description: 'Python, SQL and Java, plus React and TypeScript for the dashboards and front ends my models need. Day to day on Git and Linux.',
     icon: '⌬',
     span: 'col-span-2 row-span-1',
     spanMobile: 'col-span-1',
@@ -227,7 +227,7 @@ export default function BentoGrid() {
           transition={{ duration: 0.6 }}
         >
           <span className="font-mono text-xs uppercase tracking-widest block mb-3" style={{ color: '#2563EB', letterSpacing: '0.1em' }}>
-            03 — Skills & Capabilities
+            04 — Skills & Capabilities
           </span>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <h2 className="font-heading font-bold" style={{
@@ -242,7 +242,7 @@ export default function BentoGrid() {
               fontSize: '14px',
               lineHeight: 1.7,
             }}>
-              Specialized across the full ML lifecycle — from structured data preprocessing to production-grade system engineering.
+              From training and auditing models to the APIs, tests and pipelines that ship them.
             </p>
           </div>
         </motion.div>

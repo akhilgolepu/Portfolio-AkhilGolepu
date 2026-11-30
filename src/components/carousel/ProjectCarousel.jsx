@@ -2,13 +2,43 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 
+// Projects without a screenshot render as a text card (see ProjectTextCard).
 const projects = [
-  { title: "ANPR", subtitle: "Automatic Number Plate Recognition", url: "https://github.com/akhilgolepu/ANPR", accent: "#0066FF", mock: "anpr", image: "/project_screenshots/TheAnpr.jpeg" },
-  { title: "California House Price Prediction", subtitle: "Regression models for housing prices", url: "https://github.com/akhilgolepu/California-House-Price-Prediction", accent: "#10B981", mock: "pipeline", image: "/project_screenshots/CaliforniaHousePricePredictor.jpeg" },
-  { title: "Car Price Prediction", subtitle: "Used car price estimator", url: "https://github.com/akhilgolepu/Car-Price-Prediction", accent: "#F59E0B", mock: "vision", image: "/project_screenshots/CarPricePrediction.jpeg" },
-  { title: "Customer Segmentation", subtitle: "Clustering customers for marketing", url: "https://github.com/akhilgolepu/Customer_Segmentation", accent: "#EC4899", mock: "graph", image: "/project_screenshots/CustomerSegmentation.jpeg" },
-  { title: "Customer Churn Prediction", subtitle: "Predicting churn with ML", url: "https://github.com/akhilgolepu/Customer-Churn-Prediction", accent: "#8B5CF6", mock: "dashboard", image: "/project_screenshots/CustomerChurnPrediction.jpeg" },
+  {
+    title: "AquaSense", subtitle: "Groundwater-level forecasting for ~5,000 wells across India", url: "https://github.com/akhilgolepu/aquasense-groundwater-forecasting",
+    kicker: "Forecasting · Team of 3", metric: "3.0–4.7%", metricLabel: "ensemble gain over XGBoost, 95% CI above zero",
+    note: "Audited for leakage: found and fixed two leaks, withdrew an earlier claim, wrote 11 leakage tests.",
+    tags: "XGBoost · LSTM · Chronos-2 · React",
+  },
+  { title: "Customer Churn Prediction Service", subtitle: "Churn scoring with SHAP, a self-rolling-back model registry and CI/CD", url: "https://github.com/akhilgolepu/Customer-Churn-Prediction", accent: "#8B5CF6", mock: "dashboard", image: "/project_screenshots/CustomerChurnPrediction.jpeg" },
+  {
+    title: "Scribe108", subtitle: "Offline voice clinical notes for emergency responders", url: "https://github.com/akhilgolepu/Virtusa-Jatayu",
+    kicker: "Virtusa Jatayu Season 6 · Round 2", metric: "0.39 s", metricLabel: "median from end of speech to the confirm screen",
+    note: "Whisper on the device, FHIR R4-validated notes, dose and route checks, 481 passing tests.",
+    tags: "Python · Whisper · FHIR",
+  },
+  { title: "ANPR", subtitle: "Automatic number plate recognition for Indian plates", url: "https://github.com/akhilgolepu/TheANPR", accent: "#0066FF", mock: "anpr", image: "/project_screenshots/TheAnpr.jpeg" },
 ];
+
+function ProjectTextCard({ p }) {
+  return (
+    <div
+      className="absolute inset-0 flex flex-col justify-between"
+      style={{ padding: 'clamp(18px, 4%, 32px)', background: 'var(--surface-elevated)', border: '1px solid var(--border-line)' }}
+    >
+      <div>
+        <span className="font-mono text-xs uppercase block" style={{ color: '#2563EB', letterSpacing: '0.08em', fontSize: '10px' }}>{p.kicker}</span>
+        <h3 className="font-heading font-black" style={{ fontSize: 'clamp(22px, 2.4vw, 34px)', letterSpacing: '-0.04em', lineHeight: 1.05, color: 'var(--text-primary)', marginTop: '10px' }}>{p.title}</h3>
+      </div>
+      <div>
+        <div className="font-heading font-black" style={{ fontSize: 'clamp(32px, 4vw, 56px)', letterSpacing: '-0.04em', lineHeight: 1, color: '#2563EB' }}>{p.metric}</div>
+        <div className="font-body" style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '6px' }}>{p.metricLabel}</div>
+        <p className="font-body hidden sm:block" style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)', marginTop: '12px', maxWidth: '44ch' }}>{p.note}</p>
+      </div>
+      <span className="font-mono text-xs uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.06em', fontSize: '10px' }}>{p.tags}</span>
+    </div>
+  );
+}
 
 function Mock({ kind, accent }) {
   return (
@@ -79,8 +109,11 @@ export default function ProjectCarousel() {
   const stageRef = useRef(null);
   const sectionRef = useRef(null);
   const inView = useInView(sectionRef, { once: true, margin: '-60px' });
-  const radius = 520;
   const angleStep = 360 / projects.length;
+  // Wide enough that neighbouring 520px cards don't overlap; the ring is pushed
+  // back by the extra amount so the front card stays the same size.
+  const radius = Math.max(520, Math.round(260 / Math.tan(Math.PI / projects.length)) + 60);
+  const current = projects[index];
 
   useEffect(() => {
     const onScroll = () => {
@@ -122,7 +155,7 @@ export default function ProjectCarousel() {
             <div
               ref={ringRef}
               className="carousel-ring"
-              style={{ transform: `rotateX(var(--tilt, 0deg)) rotateY(${rotate}deg)` }}
+              style={{ transform: `translateZ(${520 - radius}px) rotateX(var(--tilt, 0deg)) rotateY(${rotate}deg)` }}
             >
               {projects.map((p, i) => {
                 const rot = i * angleStep;
@@ -141,16 +174,21 @@ export default function ProjectCarousel() {
                       transition: "opacity 0.6s ease",
                     }}
                   >
-                    <div className="absolute inset-0">
-                      <img src={p.image} alt={p.title} className="w-full h-full object-contain" style={{ display: 'block' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                    </div>
+                    {p.image ? (
+                      <div className="absolute inset-0">
+                        <img src={p.image} alt={p.title} className="w-full h-full object-contain" style={{ display: 'block' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                      </div>
+                    ) : (
+                      <ProjectTextCard p={p} />
+                    )}
                   </a>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-3 mt-8">
+          {/* relative + z-10 so the tilted 3D cards never paint over the controls */}
+          <div className="relative z-10 flex items-center justify-center gap-3 mt-8">
             <button
               onClick={() => setIndex((i) => (i - 1 + projects.length) % projects.length)}
               className="h-11 w-11 grid place-items-center rounded-full border border-border hover:bg-muted transition-colors"
@@ -168,6 +206,15 @@ export default function ProjectCarousel() {
             >
               <ArrowRight size={16} />
             </button>
+          </div>
+
+          {/* Caption for the card in front */}
+          <div className="relative z-10 text-center mt-6" aria-live="polite">
+            <h3 className="font-heading font-bold" style={{ fontSize: '20px', letterSpacing: '-0.03em', color: 'var(--text-primary)' }}>{current.title}</h3>
+            <p className="font-body" style={{ fontSize: '14px', color: 'var(--text-muted)', marginTop: '4px' }}>{current.subtitle}</p>
+            <a href={current.url} target="_blank" rel="noreferrer" className="font-mono text-xs uppercase inline-block mt-3" style={{ color: '#2563EB', letterSpacing: '0.08em' }}>
+              View code →
+            </a>
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ export default function CTAFooter() {
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
             <span className="font-mono text-xs uppercase tracking-widest block mb-6" style={{ color: '#2563EB', letterSpacing: '0.1em' }}>
-              06 — Let's Connect
+              07 — Let's Connect
             </span>
             <h2 className="font-heading font-bold mb-6" style={{
               fontSize: 'clamp(36px, 6vw, 72px)',
@@ -53,7 +53,7 @@ export default function CTAFooter() {
               lineHeight: 1.7,
               maxWidth: '380px',
             }}>
-              Open to winter/summer internships and part-time engineering roles across ML, MLOps, AI, and Data Science.
+              Open to software engineering and ML internships.
             </p>
           </motion.div>
 
@@ -67,7 +67,7 @@ export default function CTAFooter() {
             {/* Resume */}
             <SlideButton
               as="a"
-              href="https://raw.githubusercontent.com/akhilgolepu/Portfolio-AkhilGolepu/main/resume/AkhilG_resume.pdf"
+              href="/resume/AkhilG_resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               download="AkhilGolepu_resume.pdf"
@@ -105,7 +105,7 @@ export default function CTAFooter() {
           <div className="flex items-center gap-3">
             {[
               { label: 'GitHub', icon: 'GH', href: 'https://github.com/akhilgolepu' },
-              { label: 'LinkedIn', icon: 'LI', href: 'https://www.linkedin.com/in/golepu-akhil-6648272b9' },
+              { label: 'LinkedIn', icon: 'LI', href: 'https://www.linkedin.com/in/akhil-golepu-6648272b9/' },
             ].map(social => (
               <a
                 key={social.label}

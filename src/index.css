@@ -306,6 +306,8 @@
   background: transparent;
   border: none;
   box-shadow: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 @media (max-width: 810px) {
   .carousel-card { width: 360px; height: 240px; margin: -120px 0 0 -180px; }

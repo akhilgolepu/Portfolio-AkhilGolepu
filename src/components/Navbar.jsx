@@ -8,6 +8,7 @@ const navLinks = [
   { label: 'Home', path: '/' },
   { label: 'About', path: '/#about' },
   { label: 'Work', path: '/#work' },
+  { label: 'Experience', path: '/#experience' },
   { label: 'Capabilities', path: '/#capabilities' },
   { label: 'Education', path: '/#education' },
   { label: 'Credentials', path: '/#credentials' },
@@ -16,7 +17,7 @@ const navLinks = [
 
 const SOCIALS = [
   { label: 'GitHub', short: 'GH', href: 'https://github.com/akhilgolepu' },
-  { label: 'LinkedIn', short: 'LI', href: 'https://www.linkedin.com/in/golepu-akhil-6648272b9' },
+  { label: 'LinkedIn', short: 'LI', href: 'https://www.linkedin.com/in/akhil-golepu-6648272b9/' },
 ];
 
 export default function Navbar() {

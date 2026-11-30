@@ -6,16 +6,16 @@ const TIMELINE = [
     period: '2008 – 2021',
     label: 'School',
     institution: 'Heritage Valley The Indian School',
-    detail: 'ICSE Curriculum — 81.6%',
+    detail: 'Class X (ICSE) — 81.6%',
     color: '#2563EB',
     current: false,
   },
   {
     period: '2021 – 2023',
     label: 'Intermediate (MPC)',
-    institution: 'Meluha International → Aakash Institute',
-    detail: 'SSC Syllabus — 85.9% aggregate',
-    subDetail: '2021–22: Meluha International · 2022–23: Aakash Institute',
+    institution: 'Meluha International → Ratna Junior College',
+    subDetail: '1st year (2021–22): Meluha International · 2nd year (2022–23): Ratna Junior College',
+    detail: 'Intermediate (MPC) — 85.9%',
     color: '#2563EB',
     current: false,
   },
@@ -24,7 +24,7 @@ const TIMELINE = [
     label: 'University',
     institution: 'Vardhaman College of Engineering',
     detail: 'B.Tech CSE (AI & ML) — CGPA 8.18',
-    subDetail: 'Expected Graduation · June 2027',
+    subDetail: 'Expected Graduation · June 2027 · Coursework: ML, Deep Learning, Computer Vision, NLP, DSA, OOP',
     color: '#2563EB',
     current: true,
   },
@@ -49,7 +49,7 @@ export default function EducationSection() {
           transition={{ duration: 0.6 }}
         >
           <span className="font-mono text-xs uppercase tracking-widest block mb-3" style={{ color: '#2563EB', letterSpacing: '0.1em' }}>
-            04 — Education
+            05 — Education
           </span>
           <h2 className="font-heading font-bold" style={{
             fontSize: 'clamp(32px, 5vw, 56px)',
@@ -88,7 +88,7 @@ export default function EducationSection() {
   );
 }
 
-function TimelineItem({ item, index, inView, isLast }) {
+export function TimelineItem({ item, index, inView, isLast }) {
   return (
     <motion.div
       className="relative flex gap-8"

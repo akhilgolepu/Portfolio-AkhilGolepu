@@ -26,7 +26,7 @@ export default function CertificationsSection() {
           transition={{ duration: 0.6 }}
         >
           <span className="font-mono text-xs uppercase tracking-widest block mb-3" style={{ color: '#2563EB', letterSpacing: '0.1em' }}>
-            05 — Credentials
+            06 — Credentials
           </span>
           <h2 className="font-heading font-bold" style={{
             fontSize: 'clamp(32px, 5vw, 56px)',

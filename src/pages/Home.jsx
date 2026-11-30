@@ -7,6 +7,7 @@ import EducationSection from '@/components/education/EducationSection';
 import CertificationsSection from '@/components/certifications/CertificationsSection';
 import CTAFooter from '@/components/footer/CTAFooter';
 import ProjectCarousel from '@/components/carousel/ProjectCarousel';
+import ExperienceSection from '@/components/experience/ExperienceSection';
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -42,6 +43,7 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <ProjectCarousel />
+        <ExperienceSection />
         <BentoGrid />
         <EducationSection />
         <CertificationsSection />

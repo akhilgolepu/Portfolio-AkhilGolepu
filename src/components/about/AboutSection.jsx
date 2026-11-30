@@ -57,8 +57,8 @@ function AnimatedSplitText({ lines, style, className }) {
 
 const STATS = [
   { value: '8.18', label: 'CGPA — B.Tech AI/ML' },
-  { value: '5+', label: 'Projects Shipped' },
-  { value: '99.48%', label: 'ANPR mAP Score' },
+  { value: '5,000', label: 'Wells forecast — AquaSense' },
+  { value: '481', label: 'Passing tests — Scribe108' },
   { value: '2027', label: 'Expected Graduation' },
 ];
 
@@ -92,9 +92,9 @@ export default function AboutSection() {
           <div>
             <AnimatedSplitText
               lines={[
-                'Engineering the',
-                'intelligence layer',
-                'of tomorrow.',
+                'Models are easy.',
+                'Proving they work',
+                'is the job.',
               ]}
               className="font-heading font-black"
               style={{
@@ -110,13 +110,12 @@ export default function AboutSection() {
           <div style={{ paddingTop: '4px' }}>
             <AnimatedSplitText
               lines={[
-                "I'm Akhil — a Computer Science Engineering student",
-                'specializing in AI & ML at Vardhaman College of Engineering.', 
-                'I operate at the intersection of data science and ',
-                'software infrastructure, transforming experimental ',
-                'models into robust, full-stack applications integrated',
-                'with FastAPI backends, interactive React interfaces, ',
-                'and persistent PostgreSQL layers.',
+                "I'm Akhil, a final-year Computer Science student",
+                'specialising in AI & ML at Vardhaman College of Engineering.',
+                'Most of my work is checking whether a result holds up.',
+                'On AquaSense, a 5,000-well groundwater forecast, I went',
+                'looking for data leakage, found two leaks, fixed them,',
+                'withdrew an earlier claim and wrote 11 tests to keep it honest.',
               ]}
               className="font-body"
               style={{
@@ -131,12 +130,11 @@ export default function AboutSection() {
 
             <AnimatedSplitText
               lines={[
-                'Focused heavily on the end-to-end MLOps lifecycle,', 
-                'I build automated pipelines that ensure complete data',
-                'lineage and model reproducibility using DVC and MLflow.',
-                'From training custom computer vision frameworks to deploying',
-                'predictive platforms with multi-state model registries,',
-                'I engineer intelligent software systems designed to scale.',
+                'I also build the software around models: a churn-scoring',
+                'service whose model registry rolls itself back, CI/CD with',
+                'a manual gate before production, and an offline voice-notes',
+                'app for emergency responders backed by 481 passing tests.',
+                'I am looking for software engineering and ML internships.',
               ]}
               className="font-body"
               style={{
